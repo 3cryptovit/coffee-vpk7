@@ -38,6 +38,7 @@ async function recalculate() {
   const stamp=++revision;
   selection=null;
   $('invite').hidden=$('error').hidden=$('retry').hidden=true;
+  $('chartWrap').hidden=true;
   $('book').hidden=false;
   $('book').disabled=true;
   $('book').textContent='Получить QR-приглашение';
@@ -72,7 +73,7 @@ async function book() {
     $('invite').hidden=false;
     $('qr').src=$('download').href='data:image/png;base64,'+b.qrCodeBase64;
     $('expiry').textContent='Приглашение на '+b.expiresInMinutes+' мин.';
-    $('source').textContent=b.mode==='demo'?'Демонстрация · локальный QR-сервис':'Приглашение PartyMaker';
+    $('source').textContent=b.mode==='demo'?'Демонстрация · локальный QR-сервис':b.mode==='public'?'Публичный QR API goqr.me':'Приглашение PartyMaker';
   }catch(e){error(e,book);}
   finally{busy=false;document.querySelectorAll('button,input').forEach(el=>el.disabled=false);}
 }
@@ -101,4 +102,16 @@ $('minus').onclick=()=>{if(chosen){$('people').value=Math.max(1,Math.floor(Numbe
 $('plus').onclick=()=>{if(chosen){$('people').value=Math.min(chosen.limit,Math.floor(Number($('people').value))+1);recalculate();}};
 $('people').oninput=recalculate;
 $('book').onclick=book;
+$('chartBtn').onclick=async()=>{
+  if(!chosen)return;
+  $('chartBtn').disabled=true;
+  $('chartBtn').textContent='Строим график…';
+  try {
+    const c=await api('/api/workshops/'+chosen.id+'/chart');
+    $('chartImg').src='data:image/png;base64,'+c.pngBase64;
+    $('chartNote').textContent='QuickChart.io · '+c.width+'×'+c.height+' · '+Math.round(c.pngBase64.length*3/4/1024)+' КБ';
+    $('chartWrap').hidden=false;
+  } catch(e) { $('chartNote').textContent=e.message; $('chartWrap').hidden=false; }
+  finally { $('chartBtn').disabled=false; $('chartBtn').textContent='Показать график стоимости'; }
+};
 load();

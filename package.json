@@ -8,6 +8,7 @@
   "scripts":{
     "start":"node src/server.mjs",
     "demo":"node src/demo.mjs",
+    "public":"node src/public.mjs",
     "partner":"node src/partner.mjs",
     "test":"node --test test/*.test.mjs",
     "check":"node tools/check.mjs"

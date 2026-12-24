@@ -36,7 +36,7 @@ export function spec(integrated=true) {
   if(integrated) {
     schemas.Booking=obj({id:{...str,format:'uuid'},price:ref('Price'),roomName:str,inviteId:positive,
       joinLink:{...str,format:'uri'},qrCodeBase64:{...str,format:'byte'},expiresInMinutes:positive,
-      expiresAt:{...str,format:'date-time'},mode:{...str,enum:['demo','partner']}});
+      expiresAt:{...str,format:'date-time'},mode:{...str,enum:['demo','partner','public']}});
     paths['/api/bookings']={post:{tags:['Запись'],summary:'Оформить запись и получить QR',operationId:'createBooking',
       requestBody:body,responses:{201:response('Запись и приглашение',ref('Booking')),...bad,
         502:error('Ошибка формата приглашения','QR_INVALID','QR-сервис вернул некорректный ответ.'),

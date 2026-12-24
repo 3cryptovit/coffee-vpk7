@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {createApp} from '../src/server.mjs';
 import {createPartner} from '../src/partner.mjs';
+import {PublicQrClient} from '../src/qrpublic.mjs';
+import {chartConfig,chartUrl,chartImage} from '../src/chart.mjs';
+import {findWorkshop} from '../src/pricing.mjs';
 import {listen} from '../src/http.mjs';
 import {cases,raw} from '../tools/plan.mjs';
 
@@ -81,4 +84,34 @@ test('OpenAPI и файлы фронтенда',async t=>{
 test('Размер запроса ограничен',async t=>{
  const base=await start(t,createApp());
  assert.equal((await post(base,{text:'x'.repeat(9000)})).status,413);
+});
+test('Публичный QR API goqr.me: запрос и проверка PNG',async()=>{
+ const png=Buffer.alloc(120,0); png.write('89504e470d0a1a0a','hex');
+ let seen='';
+ const ok=new PublicQrClient({fetchImpl:async url=>{seen=url;return new Response(png,{status:200});}});
+ const r=await ok.invite('room-1','Латте-арт / 4 чел. / 6480 руб.');
+ const u=new URL(seen);
+ assert.equal(u.origin+u.pathname,'https://api.qrserver.com/v1/create-qr-code/');
+ assert.equal(u.searchParams.get('data'),r.joinLink);
+ assert.equal(r.qrCodeBase64,png.toString('base64'));
+ assert.equal(r.expiresInMinutes,60);
+ await assert.rejects(()=>new PublicQrClient({fetchImpl:async()=>new Response('x',{status:500})}).invite('r','n'),e=>e.code==='QR_OFFLINE');
+ await assert.rejects(()=>new PublicQrClient({fetchImpl:async()=>new Response('не png',{status:200})}).invite('r','n'),e=>e.code==='QR_INVALID');
+});
+test('График QuickChart: конфигурация, URL и PNG',async()=>{
+ const w=findWorkshop('latte');
+ const cfg=chartConfig(w);
+ assert.equal(cfg.data.labels.length,w.limit);
+ assert.equal(cfg.data.datasets[0].data[3],6480);
+ const u=new URL(chartUrl(w));
+ assert.equal(u.origin+u.pathname,'https://quickchart.io/chart');
+ assert.equal(JSON.parse(u.searchParams.get('c')).type,'bar');
+ const png=Buffer.alloc(120,0); png.write('89504e470d0a1a0a','hex');
+ let got;
+ const r=await chartImage('latte',{fetchImpl:async url=>{got=url;return new Response(png,{status:200});}});
+ assert.equal(got,u.href);
+ assert.equal(r.pngBase64,png.toString('base64'));
+ assert.equal(r.workshopId,'latte');
+ await assert.rejects(()=>chartImage('latte',{fetchImpl:async()=>new Response('x',{status:500})}),e=>e.code==='CHART_OFFLINE');
+ await assert.rejects(()=>chartImage('latte',{fetchImpl:async()=>new Response('no',{status:200})}),e=>e.code==='CHART_INVALID');
 });
