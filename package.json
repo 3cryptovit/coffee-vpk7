@@ -1,0 +1,15 @@
+{
+  "name":"promopass-coffee",
+  "version":"1.0.0",
+  "description":"Групповые занятия в кофейной школе",
+  "private":true,
+  "type":"module",
+  "engines":{"node":">=22.12"},
+  "scripts":{
+    "start":"node src/server.mjs",
+    "demo":"node src/demo.mjs",
+    "partner":"node src/partner.mjs",
+    "test":"node --test test/*.test.mjs",
+    "check":"node tools/check.mjs"
+  }
+}

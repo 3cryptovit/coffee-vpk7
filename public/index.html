@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromoPass — Кофейная школа</title>
+<link rel="stylesheet" href="style.css"><script defer src="config.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><div class="brand"><svg viewBox="0 0 42 42" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M5 15h25v8a12 12 0 0 1-12 12h-1A12 12 0 0 1 5 23z M30 17h3a5 5 0 0 1 0 10h-4 M12 10q5-2 2-6 M21 10q5-2 2-6"/></svg>PromoPass</div>
+<a id="docs" href="/docs" target="_blank" rel="noopener">Документация API ↗</a></header>
+<main><div class="intro"><span class="over">КОФЕЙНАЯ ШКОЛА</span><h1>Запись на мастер-класс</h1></div>
+<div class="grid">
+<section class="left"><h2>Выберите занятие</h2>
+<div id="list" aria-label="Занятия">Загрузка каталога…</div>
+<div class="people"><div><h2><label for="people">Сколько участников?</label></h2><div id="limit" class="muted"></div></div>
+<div class="step"><button id="minus" aria-label="Уменьшить">−</button><input id="people" type="number" min="1" value="4" required><button id="plus" aria-label="Увеличить">+</button></div></div>
+<div class="hint">Для 3–5 человек скидка 10%, от 6 человек — 15%.</div></section>
+<section class="bill"><h2 id="title">Стоимость участия</h2>
+<div id="breakdown" aria-live="polite">
+<div class="row"><span id="units">Стоимость группы</span><b id="sub">—</b></div>
+<div class="row"><span id="discount">Скидка</span><b id="save">—</b></div>
+<div class="row total">Итого <strong id="sum">—</strong></div></div>
+<p role="alert" id="error" hidden></p>
+<button class="primary" id="book" disabled>Получить QR-приглашение</button>
+<div id="invite" hidden><div class="ticket"><img id="qr" alt="QR-приглашение">
+<div><strong>Запись оформлена</strong><p id="expiry"></p><a id="download" download="PromoPass.png">Скачать QR-код ↓</a></div></div>
+<p id="source"></p></div><button id="retry" hidden>Повторить запрос</button></section>
+</div>
+<details id="trace"><summary>Обмен данными между сервисами</summary><pre id="log"></pre></details>
+</main></body></html>

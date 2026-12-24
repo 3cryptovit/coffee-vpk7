@@ -1,0 +1,27 @@
+@base = http://127.0.0.1:5080
+GET {{base}}/api/workshops
+
+###
+GET {{base}}/api/workshops/latte
+
+###
+POST {{base}}/api/quotes
+Content-Type: application/json
+
+{"workshopId":"latte","people":4}
+
+###
+POST {{base}}/api/quotes
+Content-Type: application/json
+
+{"workshopId":"latte","people":9}
+
+###
+# @name ticket
+POST {{base}}/api/bookings
+Content-Type: application/json
+
+{"workshopId":"latte","people":4}
+
+###
+GET {{base}}/api/bookings/{{ticket.response.body.id}}

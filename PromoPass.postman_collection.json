@@ -1,0 +1,514 @@
+{
+  "info": {
+    "name": "PromoPass · расчёт стоимости",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5080"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Все занятия",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/workshops"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql([{\"id\":\"latte\",\"title\":\"Латте-арт\",\"price\":1800,\"minutes\":90,\"limit\":8},{\"id\":\"filter\",\"title\":\"Воронка V60\",\"price\":1500,\"minutes\":60,\"limit\":6},{\"id\":\"cup\",\"title\":\"Каппинг\",\"price\":1200,\"minutes\":75,\"limit\":12}]));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Карточка",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/workshops/latte"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"id\":\"latte\",\"title\":\"Латте-арт\",\"price\":1800,\"minutes\":90,\"limit\":8}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Нет занятия",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/workshops/none"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"NO_WORKSHOP\",\"message\":\"Занятие не найдено.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Группа из четырёх",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":4,\"subtotal\":7200,\"percent\":10,\"discount\":720,\"total\":6480}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Без скидки",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":2}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":2,\"subtotal\":3600,\"percent\":0,\"discount\":0,\"total\":3600}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Порог 10%",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":3}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":3,\"subtotal\":5400,\"percent\":10,\"discount\":540,\"total\":4860}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 До второго порога",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":5}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":5,\"subtotal\":9000,\"percent\":10,\"discount\":900,\"total\":8100}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Порог 15%",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":6}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":6,\"subtotal\":10800,\"percent\":15,\"discount\":1620,\"total\":9180}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Максимум",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":8}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"workshopId\":\"latte\",\"people\":8,\"subtotal\":14400,\"percent\":15,\"discount\":2160,\"total\":12240}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Сверх лимита",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":9}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"GROUP_LIMIT\",\"message\":\"Максимальный размер группы — 8.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Ноль мест",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":0}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"INVALID_INPUT\",\"message\":\"Нужны workshopId и целое число участников от 1.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Дробное число",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":2.5}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"INVALID_INPUT\",\"message\":\"Нужны workshopId и целое число участников от 1.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Строка вместо числа",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":\"4\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"INVALID_INPUT\",\"message\":\"Нужны workshopId и целое число участников от 1.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Неизвестный код",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"none\",\"people\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"NO_WORKSHOP\",\"message\":\"Занятие не найдено.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Передача своей цены",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":1,\"total\":1}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"INVALID_INPUT\",\"message\":\"Нужны workshopId и целое число участников от 1.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Неполный JSON",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"people\":"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"BAD_JSON\",\"message\":\"Некорректный JSON.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Неверный тип",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/quotes",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "text/plain"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"workshopId\":\"latte\",\"people\":4}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 415\", () => pm.response.to.have.status(415));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"CONTENT_TYPE\",\"message\":\"Используйте application/json.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Неверный метод",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/quotes"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 405\", () => pm.response.to.have.status(405));",
+              "pm.test(\"JSON\", () => pm.expect(pm.response.json()).to.eql({\"code\":\"METHOD\",\"message\":\"Метод не поддерживается.\"}));",
+              "pm.test(\"Время < 2000 мс\", () => pm.expect(pm.response.responseTime).below(2000));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
